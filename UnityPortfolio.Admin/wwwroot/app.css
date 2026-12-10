@@ -36,3 +36,75 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color: #20242b;
+}
+
+input,
+textarea,
+button,
+select {
+    font: inherit;
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 28px;
+}
+
+button {
+    cursor: pointer;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+input,
+textarea,
+select {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd0d8;
+    border-radius: 6px;
+    background-color: white;
+    outline: none;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: #3b82f6;
+}
+
+textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+button {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 6px;
+    background-color: #3b82f6;
+    color: white;
+}
+
+button:hover {
+    background-color: #2563eb;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}

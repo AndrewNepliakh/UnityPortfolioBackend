@@ -1,0 +1,60 @@
+@page "/about"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@inject HttpClient Http
+
+<PageTitle>About me</PageTitle>
+
+<h1>About me</h1>
+
+@if (_about == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="form-group">
+        <label>Full name</label>
+        <input @bind="_about.FullName" />
+    </div>
+
+    <div class="form-group">
+        <label>Position</label>
+        <input @bind="_about.Position" />
+    </div>
+
+    <div class="form-group">
+        <label>Description</label>
+        <textarea @bind="_about.Description" />
+    </div>
+
+    <div class="form-group">
+        <label>Avatar URL</label>
+        <input @bind="_about.AvatarUrl" />
+    </div>
+
+    <button @onclick="SaveAsync">Save</button>
+
+    <p>@_status</p>
+}
+
+@code {
+    private UnityPortfolio.Core.Entities.About? _about;
+    private string _status = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _about = await Http.GetFromJsonAsync<
+            UnityPortfolio.Core.Entities.About>("api/about");
+    }
+
+    private async Task SaveAsync()
+    {
+        var response = await Http.PutAsJsonAsync(
+            "api/about", _about);
+
+        _status = response.IsSuccessStatusCode
+            ? "Saved successfully"
+            : "Failed to save";
+    }
+}
