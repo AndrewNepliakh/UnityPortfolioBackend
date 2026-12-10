@@ -1,0 +1,6 @@
+@UnityPortfolio.Api_HostAddress = http://localhost:5294
+
+GET {{UnityPortfolio.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
