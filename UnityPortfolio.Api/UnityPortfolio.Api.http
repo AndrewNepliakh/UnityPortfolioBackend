@@ -12,6 +12,10 @@ Accept: application/json
 GET http://localhost:5294/api/experience
 Accept: application/json
 
+###
+GET {{host}}/api/projects
+Accept: application/json
+
 ### POST ###
 POST http://localhost:5294/api/contacts
 Content-Type: application/json
@@ -37,6 +41,19 @@ Content-Type: application/json
   "websiteUrl": "https://valve.com",
   "startDate": "1900-01-01",
   "endDate": null,
+  "sortOrder": 0
+}
+
+###
+POST {{host}}/api/projects
+Content-Type: application/json
+
+{
+  "name": "My Game",
+  "description": "Mobile arcade game",
+  "imageUrl": "images/game.png",
+  "projectUrl": "https://example.com",
+  "category": 1,
   "sortOrder": 0
 }
 
@@ -80,11 +97,27 @@ Content-Type: application/json
   "sortOrder": 0
 }
 
+###
+PUT {{host}}/api/projects/1
+Content-Type: application/json
+
+{
+  "name": "My Updated Game",
+  "description": "Updated description",
+  "imageUrl": "images/game.png",
+  "projectUrl": "https://example.com",
+  "category": 2,
+  "sortOrder": 1
+}
+
 ### DELETE ###
 DELETE http://localhost:5294/api/contacts/1
 
 ###
 DELETE http://localhost:5294/api/experience/1
+
+###
+DELETE {{host}}/api/projects/1
 
 ### WRONG POSTS ###
 POST http://localhost:5294/api/contacts
@@ -109,5 +142,18 @@ Content-Type: application/json
   "description": "Test",
   "startDate": "2022-01-01",
   "endDate": "2020-01-01",
+  "sortOrder": 0
+}
+
+###
+POST {{host}}/api/projects
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "description": "Test",
+  "imageUrl": "",
+  "projectUrl": "",
+  "category": 99,
   "sortOrder": 0
 }
