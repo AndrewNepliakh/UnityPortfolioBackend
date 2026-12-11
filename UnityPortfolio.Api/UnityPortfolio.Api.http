@@ -1,24 +1,18 @@
 @host = http://localhost:5294
 
+### GET ###
 GET {{host}}/api/about
 Accept: application/json
 
 ###
 GET http://localhost:5294/api/contacts
+Accept: application/json
 
 ###
+GET http://localhost:5294/api/experience
+Accept: application/json
 
-PUT {{host}}/api/about
-Content-Type: application/json
-
-{
-    "fullName": "Nepliakh Andrii",
-    "position": "Unity Developer",
-    "description": "You are awesome!",
-    "avatarUrl": "avatar.png"
-}
-
-###
+### POST ###
 POST http://localhost:5294/api/contacts
 Content-Type: application/json
 
@@ -29,6 +23,33 @@ Content-Type: application/json
   "iconUrl": "icons/email.svg",
   "action": 0,
   "sortOrder": 0
+}
+
+###
+POST http://localhost:5294/api/experience
+Content-Type: application/json
+
+{
+  "name": "Valve",
+  "position": "Unity Developer",
+  "description": "Work of my dream",
+  "logoUrl": "icons/email.svg",
+  "websiteUrl": "https://valve.com",
+  "startDate": "1900-01-01",
+  "endDate": null,
+  "sortOrder": 0
+}
+
+### PUT ###
+
+PUT {{host}}/api/about
+Content-Type: application/json
+
+{
+  "fullName": "Nepliakh Andrii",
+  "position": "Unity Developer",
+  "description": "You are awesome!",
+  "avatarUrl": "avatar.png"
 }
 
 ###
@@ -45,9 +66,27 @@ Content-Type: application/json
 }
 
 ###
+PUT http://localhost:5294/api/experience/1
+Content-Type: application/json
+
+{
+  "name": "Valve",
+  "position": "Unity Developer",
+  "description": "Work of my dream",
+  "logoUrl": "icons/email.svg",
+  "websiteUrl": "https://valve.com",
+  "startDate": "1900-01-01",
+  "endDate": null,
+  "sortOrder": 0
+}
+
+### DELETE ###
 DELETE http://localhost:5294/api/contacts/1
 
 ###
+DELETE http://localhost:5294/api/experience/1
+
+### WRONG POSTS ###
 POST http://localhost:5294/api/contacts
 Content-Type: application/json
 
@@ -58,4 +97,17 @@ Content-Type: application/json
   "iconUrl": "",
   "action": 0,
   "sortOrder": -1
+}
+
+###
+POST http://localhost:5294/api/experience
+Content-Type: application/json
+
+{
+  "name": "Valve",
+  "position": "Unity Developer",
+  "description": "Test",
+  "startDate": "2022-01-01",
+  "endDate": "2020-01-01",
+  "sortOrder": 0
 }
