@@ -108,3 +108,46 @@ button:hover {
 .form-group {
     margin-bottom: 20px;
 }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    margin-top: 24px;
+}
+
+th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #e0e3e8;
+}
+
+th {
+    background-color: #e8ebf0;
+    font-weight: 600;
+}
+
+tbody tr:hover {
+    background-color: #f8f9fb;
+}
+
+button.secondary {
+    background-color: #64748b;
+}
+
+button.secondary:hover {
+    background-color: #475569;
+}
+
+button.danger {
+    background-color: #dc2626;
+}
+
+button.danger:hover {
+    background-color: #b91c1c;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}

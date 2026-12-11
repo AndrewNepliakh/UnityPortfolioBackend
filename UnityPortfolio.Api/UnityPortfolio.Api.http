@@ -4,6 +4,9 @@ GET {{host}}/api/about
 Accept: application/json
 
 ###
+GET http://localhost:5294/api/contacts
+
+###
 
 PUT {{host}}/api/about
 Content-Type: application/json
@@ -11,6 +14,48 @@ Content-Type: application/json
 {
     "fullName": "Nepliakh Andrii",
     "position": "Unity Developer",
-    "description": "Fuck you",
+    "description": "You are awesome!",
     "avatarUrl": "avatar.png"
+}
+
+###
+POST http://localhost:5294/api/contacts
+Content-Type: application/json
+
+{
+  "name": "Email",
+  "value": "example@gmail.com",
+  "url": "",
+  "iconUrl": "icons/email.svg",
+  "action": 0,
+  "sortOrder": 0
+}
+
+###
+PUT http://localhost:5294/api/contacts/1
+Content-Type: application/json
+
+{
+  "name": "Email",
+  "value": "updated@gmail.com",
+  "url": "",
+  "iconUrl": "icons/email.svg",
+  "action": 0,
+  "sortOrder": 0
+}
+
+###
+DELETE http://localhost:5294/api/contacts/1
+
+###
+POST http://localhost:5294/api/contacts
+Content-Type: application/json
+
+{
+  "name": "",
+  "value": "",
+  "url": "",
+  "iconUrl": "",
+  "action": 0,
+  "sortOrder": -1
 }
