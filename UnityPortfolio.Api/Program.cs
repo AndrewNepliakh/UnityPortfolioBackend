@@ -3,6 +3,9 @@ using UnityPortfolio.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.UseUrls(
+    $"http://0.0.0.0:{Environment.GetEnvironmentVariable("PORT") ?? "8080"}");
+
 builder.Services.AddDbContext<PortfolioDbContext>(options =>
 {
     options.UseNpgsql(builder.Configuration.GetConnectionString("PortfolioDatabase"));
@@ -29,7 +32,6 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
 app.UseCors("PortfolioFrontend");
 app.UseAuthorization();
 app.MapControllers();
