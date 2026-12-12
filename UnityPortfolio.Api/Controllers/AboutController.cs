@@ -25,6 +25,23 @@ public class AboutController : ControllerBase
         
         return Ok(about);
     }
+    
+    [HttpPost]
+    public async Task<ActionResult<About>> Create([FromBody] About request)
+    {
+        var about = new About
+        {
+            FullName = request.FullName,
+            Position = request.Position,
+            Description = request.Description,
+            AvatarUrl = request.AvatarUrl
+        };
+
+        _dbContext.About.Add(about);
+        await _dbContext.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(Get), about);
+    }
 
     [HttpPut]
     public async Task<IActionResult> Update([FromBody] About request)

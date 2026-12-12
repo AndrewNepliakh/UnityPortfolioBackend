@@ -1,7 +1,7 @@
 @page "/about"
-@rendermode InteractiveServer
-@using System.Net.Http.Json
 @inject HttpClient Http
+@using System.Net.Http.Json
+@rendermode InteractiveServer
 
 <PageTitle>About me</PageTitle>
 
@@ -41,20 +41,39 @@ else
 @code {
     private UnityPortfolio.Core.Entities.About? _about;
     private string _status = string.Empty;
+    private bool _exists;
 
     protected override async Task OnInitializedAsync()
     {
-        _about = await Http.GetFromJsonAsync<
-            UnityPortfolio.Core.Entities.About>("api/about");
+        var response = await Http.GetAsync("api/about");
+
+        if (response.IsSuccessStatusCode)
+        {
+            _about = await response.Content.ReadFromJsonAsync<
+                UnityPortfolio.Core.Entities.About>();
+
+            _exists = true;
+        }
+        else if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            _about = new UnityPortfolio.Core.Entities.About();
+        }
     }
 
     private async Task SaveAsync()
     {
-        var response = await Http.PutAsJsonAsync(
-            "api/about", _about);
+        var response = _exists
+            ? await Http.PutAsJsonAsync("api/about", _about)
+            : await Http.PostAsJsonAsync("api/about", _about);
 
-        _status = response.IsSuccessStatusCode
-            ? "Saved successfully"
-            : "Failed to save";
+        if (response.IsSuccessStatusCode)
+        {
+            _exists = true;
+            _status = "Saved successfully";
+        }
+        else
+        {
+            _status = "Failed to save";
+        }
     }
 }
