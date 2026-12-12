@@ -1,0 +1,21 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>Login</PageTitle>
+
+<div class="login-container">
+    <h1>Admin Login</h1>
+
+    <form method="post" action="/auth/login">
+        <AntiforgeryToken />
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            required />
+
+        <button type="submit">Login</button>
+    </form>
+</div>

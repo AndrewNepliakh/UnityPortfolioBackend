@@ -1,3 +1,5 @@
+using System.Text;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using UnityPortfolio.Infrastructure.Data;
 
@@ -33,6 +35,31 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("PortfolioFrontend");
+
+app.Use(async (context, next) =>
+{
+    var method = context.Request.Method;
+
+    if (method is "POST" or "PUT" or "PATCH" or "DELETE")
+    {
+        var configuredKey = builder.Configuration["Security:AdminApiKey"];
+        var requestKey = context.Request.Headers["X-Admin-Key"].ToString();
+
+        var isAuthorized = !string.IsNullOrEmpty(configuredKey) &&
+                           CryptographicOperations.FixedTimeEquals(
+                               Encoding.UTF8.GetBytes(configuredKey),
+                               Encoding.UTF8.GetBytes(requestKey));
+
+        if (!isAuthorized)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
+    }
+
+    await next();
+});
+
 app.UseAuthorization();
 app.MapControllers();
 
