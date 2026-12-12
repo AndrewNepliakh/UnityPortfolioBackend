@@ -1,11 +1,19 @@
 ﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
-            <NotAuthorized>
-                <p>Требуется авторизация.</p>
-                <a href="/login">Войти</a>
-            </NotAuthorized>
-        </AuthorizeRouteView>
+        @if (routeData.PageType == typeof(Pages.Login))
+        {
+            <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)"/>
+        }
+        else
+        {
+            <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+                <NotAuthorized>
+                    <p>Требуется авторизация.</p>
+                    <a href="/login">Войти</a>
+                </NotAuthorized>
+            </AuthorizeRouteView>
+        }
+
         <FocusOnNavigate RouteData="routeData" Selector="h1"/>
     </Found>
 </Router>
