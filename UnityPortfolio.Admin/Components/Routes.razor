@@ -1,6 +1,7 @@
 ﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        @if (routeData.PageType == typeof(Pages.Login))
+        @if (routeData.PageType == typeof(Pages.Login) ||
+             routeData.PageType == typeof(Pages.AuthDebug))
         {
             <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)"/>
         }
