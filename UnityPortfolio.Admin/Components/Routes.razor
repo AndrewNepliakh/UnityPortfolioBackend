@@ -6,7 +6,12 @@
         }
         else
         {
-            <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)"/>
+            <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+                <NotAuthorized>
+                    <p>Требуется авторизация.</p>
+                    <a href="/login">Войти</a>
+                </NotAuthorized>
+            </AuthorizeRouteView>
         }
 
         <FocusOnNavigate RouteData="routeData" Selector="h1"/>
