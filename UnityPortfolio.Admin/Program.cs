@@ -102,4 +102,13 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+app.MapGet("/auth/status", (HttpContext context) =>
+{
+    return Results.Json(new
+    {
+        IsAuthenticated = context.User.Identity?.IsAuthenticated,
+        Name = context.User.Identity?.Name
+    });
+});
+
 app.Run();
