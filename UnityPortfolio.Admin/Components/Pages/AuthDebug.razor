@@ -1,0 +1,23 @@
+@page "/auth-debug"
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Auth Debug</PageTitle>
+
+<h1>Authentication Debug</h1>
+
+<p>Authenticated: @_isAuthenticated</p>
+<p>Name: @_name</p>
+
+@code {
+    private bool _isAuthenticated;
+    private string? _name;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        _isAuthenticated = authState.User.Identity?.IsAuthenticated ?? false;
+        _name = authState.User.Identity?.Name;
+    }
+}
