@@ -7,7 +7,9 @@
 <div class="login-container">
     <h1>Admin Login</h1>
 
-    <form method="post" action="/auth/login">
+    <form style="display: flex; flex-direction: column; align-items: flex-start; gap: 15px"
+          method="post" action="/auth/login">
+
         <AntiforgeryToken />
 
         <input
@@ -16,6 +18,6 @@
             placeholder="Password"
             required />
 
-        <button type="submit" style="padding-top: 15px">Login</button>
+        <button type="submit">Login</button>
     </form>
 </div>

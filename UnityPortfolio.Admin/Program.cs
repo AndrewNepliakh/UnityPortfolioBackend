@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -102,12 +103,16 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-app.MapGet("/auth/status", (HttpContext context) =>
+app.MapGet("/auth/status", async (HttpContext context) =>
 {
+    var authenticateResult = await context.AuthenticateAsync(
+        CookieAuthenticationDefaults.AuthenticationScheme);
+
     return Results.Json(new
     {
         IsAuthenticated = context.User.Identity?.IsAuthenticated,
-        Name = context.User.Identity?.Name
+        CookieAuthenticated = authenticateResult.Succeeded,
+        Failure = authenticateResult.Failure?.Message
     });
 });
 
