@@ -9,8 +9,7 @@
         {
             <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
                 <NotAuthorized>
-                    <p>Требуется авторизация.</p>
-                    <a href="/login">Войти</a>
+                    <RedirectToLogin/>
                 </NotAuthorized>
             </AuthorizeRouteView>
         }

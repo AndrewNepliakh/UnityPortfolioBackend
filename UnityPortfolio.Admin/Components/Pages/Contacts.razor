@@ -1,5 +1,5 @@
 @page "/contacts"
-
+@attribute [Authorize]
 @rendermode InteractiveServer
 
 @using Microsoft.JSInterop
@@ -148,7 +148,7 @@ else
         }
         else
         {
-            _status = "Failed to create contact";
+            _status = $"Failed to create contact: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}";
         }
     }
     

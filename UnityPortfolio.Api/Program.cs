@@ -6,7 +6,7 @@ using UnityPortfolio.Infrastructure.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.UseUrls(
-    $"http://0.0.0.0:{Environment.GetEnvironmentVariable("PORT") ?? "8080"}");
+    $"http://0.0.0.0:{Environment.GetEnvironmentVariable("PORT") ?? "8081"}");
 
 builder.Services.AddDbContext<PortfolioDbContext>(options =>
 {
@@ -36,7 +36,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("PortfolioFrontend");
 
-app.Use(async (context, next) =>
+app.Use(async (HttpContext context, RequestDelegate next) =>
 {
     var method = context.Request.Method;
 
@@ -57,7 +57,7 @@ app.Use(async (context, next) =>
         }
     }
 
-    await next();
+    await next(context);
 });
 
 app.UseAuthorization();

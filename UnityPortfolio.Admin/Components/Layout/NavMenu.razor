@@ -24,4 +24,9 @@
     <NavLink href="/skills">
         Skills
     </NavLink>
+    
+    <form method="post" action="/auth/logout">
+        <AntiforgeryToken />
+        <button type="submit">Logout</button>
+    </form>
 </nav>

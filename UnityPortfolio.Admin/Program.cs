@@ -22,6 +22,7 @@ builder.Services
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
     });
 
+builder.Services.AddControllers();
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 
@@ -50,40 +51,6 @@ builder.Services.AddScoped<HttpClient>(_ =>
 
 var app = builder.Build();
 
-app.MapPost("/auth/login", async (
-    HttpContext context,
-    IAntiforgery antiforgery) =>
-{
-    await antiforgery.ValidateRequestAsync(context);
-
-    var form = await context.Request.ReadFormAsync();
-    var password = form["password"].ToString();
-    var configuredPassword = builder.Configuration["Security:AdminPassword"];
-
-    if (string.IsNullOrEmpty(configuredPassword) ||
-        !CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(password),
-            Encoding.UTF8.GetBytes(configuredPassword)))
-    {
-        return Results.Redirect("/login?error=1");
-    }
-
-    var claims = new[]
-    {
-        new Claim(ClaimTypes.Name, "Admin")
-    };
-
-    var identity = new ClaimsIdentity(
-        claims,
-        CookieAuthenticationDefaults.AuthenticationScheme);
-
-    await context.SignInAsync(
-        CookieAuthenticationDefaults.AuthenticationScheme,
-        new ClaimsPrincipal(identity));
-
-    return Results.Redirect("/");
-});
-
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
@@ -100,8 +67,8 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+app.MapControllers();
 
 app.MapGet("/auth/status", async (HttpContext context) =>
 {
