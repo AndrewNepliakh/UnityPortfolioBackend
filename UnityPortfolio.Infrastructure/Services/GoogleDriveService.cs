@@ -1,5 +1,4 @@
 using System.Text;
-using System.Net.Http;
 using System.Text.Json;
 using System.Net.Http.Json;
 using System.Net.Http.Headers;
@@ -41,7 +40,7 @@ public class GoogleDriveService
 
         return token!.AccessToken!;
     }
-    
+
     public async Task<string> UploadFileAsync(
         Stream fileStream,
         string fileName,
@@ -50,10 +49,18 @@ public class GoogleDriveService
         var accessToken = await GetAccessTokenAsync();
         var httpClient = _httpClientFactory.CreateClient();
 
+        var folderId = await GetOrCreateAvatarsFolderAsync(
+            httpClient,
+            accessToken);
+
         using var content = new MultipartContent("related");
 
         var metadata = new StringContent(
-            JsonSerializer.Serialize(new { name = fileName }),
+            JsonSerializer.Serialize(new
+            {
+                name = fileName,
+                parents = new[] { folderId }
+            }),
             Encoding.UTF8,
             "application/json");
 
@@ -78,13 +85,83 @@ public class GoogleDriveService
 
         var result = await response.Content.ReadFromJsonAsync<GoogleDriveFileResponse>();
 
-        return result!.Id!;
+        var fileId = result!.Id!;
+
+        using var permissionRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            $"https://www.googleapis.com/drive/v3/files/{fileId}/permissions");
+
+        permissionRequest.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", accessToken);
+
+        permissionRequest.Content = JsonContent.Create(new
+        {
+            type = "anyone",
+            role = "reader"
+        });
+
+        using var permissionResponse = await httpClient.SendAsync(permissionRequest);
+
+        permissionResponse.EnsureSuccessStatusCode();
+
+        return fileId;
+    }
+
+    private async Task<string> GetOrCreateAvatarsFolderAsync(
+        HttpClient httpClient,
+        string accessToken)
+    {
+        var query = Uri.EscapeDataString(
+            "name = 'Avatars' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"https://www.googleapis.com/drive/v3/files?q={query}&fields=files(id,name)&pageSize=1");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", accessToken);
+
+        using var response = await httpClient.SendAsync(request);
+
+        response.EnsureSuccessStatusCode();
+
+        var result = await response.Content.ReadFromJsonAsync<GoogleDriveFolderListResponse>();
+
+        if (result?.Files?.Count > 0)
+            return result.Files[0].Id!;
+
+        using var createRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "https://www.googleapis.com/drive/v3/files?fields=id");
+
+        createRequest.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", accessToken);
+
+        createRequest.Content = JsonContent.Create(new
+        {
+            name = "Avatars",
+            mimeType = "application/vnd.google-apps.folder"
+        });
+
+        using var createResponse = await httpClient.SendAsync(createRequest);
+
+        createResponse.EnsureSuccessStatusCode();
+
+        var folder = await createResponse.Content.ReadFromJsonAsync<GoogleDriveFileResponse>();
+
+        return folder!.Id!;
     }
 
     private class GoogleDriveFileResponse
     {
         [JsonPropertyName("id")]
         public string? Id { get; set; }
+    }
+
+    private class GoogleDriveFolderListResponse
+    {
+        [JsonPropertyName("files")]
+        public List<GoogleDriveFileResponse>? Files { get; set; }
     }
 
     private class GoogleTokenResponse
