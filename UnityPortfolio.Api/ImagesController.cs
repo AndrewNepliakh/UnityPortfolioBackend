@@ -1,8 +1,6 @@
+using SkiaSharp;
 using Microsoft.AspNetCore.Mvc;
 using UnityPortfolio.Infrastructure.Services;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Processing;
 
 namespace UnityPortfolio.Api.Controllers;
 
@@ -27,21 +25,22 @@ public class ImagesController : ControllerBase
         if (!file.ContentType.StartsWith("image/"))
             return BadRequest("Only images are allowed.");
 
-        using var image = await Image.LoadAsync(file.OpenReadStream());
+        using var inputStream = file.OpenReadStream();
+        using var original = SKBitmap.Decode(inputStream);
 
-        image.Mutate(context => context.Resize(new ResizeOptions
-        {
-            Size = new Size(200, 200),
-            Mode = ResizeMode.Max
-        }));
+        var scale = Math.Min(200.0f / original.Width, 200.0f / original.Height);
+        var width = (int)(original.Width * scale);
+        var height = (int)(original.Height * scale);
+
+        using var resized = original.Resize(
+            new SKImageInfo(width, height),
+            SKFilterQuality.High);
+
+        using var image = SKImage.FromBitmap(resized);
+        using var data = image.Encode(SKEncodedImageFormat.Webp, 80);
 
         await using var stream = new MemoryStream();
-
-        await image.SaveAsWebpAsync(stream, new WebpEncoder
-        {
-            Quality = 80
-        });
-
+        data.SaveTo(stream);
         stream.Position = 0;
 
         var fileId = await _googleDriveService.UploadFileAsync(
