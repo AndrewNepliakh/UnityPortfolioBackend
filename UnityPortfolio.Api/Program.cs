@@ -2,6 +2,7 @@ using System.Text;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using UnityPortfolio.Infrastructure.Data;
+using UnityPortfolio.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,14 +19,19 @@ builder.Services.AddCors(options =>
     options.AddPolicy("PortfolioFrontend", policy =>
     {
         policy
-            .WithOrigins("https://andrewnepliakh.github.io")
+            .WithOrigins(
+                "https://andrewnepliakh.github.io",
+                "http://localhost:63343"
+            )
             .AllowAnyMethod()
             .AllowAnyHeader();
     });
 });
 
+builder.Services.AddHttpClient();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<GoogleDriveService>();
 
 var app = builder.Build();
 
