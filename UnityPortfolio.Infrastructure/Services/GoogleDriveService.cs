@@ -34,9 +34,16 @@ public class GoogleDriveService
                 ["grant_type"] = "refresh_token"
             }));
 
-        response.EnsureSuccessStatusCode();
+        var responseContent = await response.Content.ReadAsStringAsync();
 
-        var token = await response.Content.ReadFromJsonAsync<GoogleTokenResponse>();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new HttpRequestException(
+                $"Google OAuth error: {(int)response.StatusCode} {response.StatusCode}\n" +
+                $"Response: {responseContent}");
+        }
+
+        var token = JsonSerializer.Deserialize<GoogleTokenResponse>(responseContent);
 
         return token!.AccessToken!;
     }
