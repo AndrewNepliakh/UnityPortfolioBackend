@@ -15,39 +15,64 @@ public class ImagesController : ControllerBase
         _googleDriveService = googleDriveService;
     }
 
+    
+   
     [HttpPost("upload")]
     [RequestSizeLimit(10_485_760)]
     public async Task<IActionResult> Upload(IFormFile file)
     {
-        if (file == null || file.Length == 0)
-            return BadRequest("File is empty.");
+        try
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("File is empty.");
 
-        if (!file.ContentType.StartsWith("image/"))
-            return BadRequest("Only images are allowed.");
+            if (!file.ContentType.StartsWith("image/"))
+                return BadRequest("Only images are allowed.");
 
-        using var inputStream = file.OpenReadStream();
-        using var original = SKBitmap.Decode(inputStream);
+            await using var fileStream = file.OpenReadStream();
 
-        var scale = Math.Min(200.0f / original.Width, 200.0f / original.Height);
-        var width = (int)(original.Width * scale);
-        var height = (int)(original.Height * scale);
+            using var original = SKBitmap.Decode(fileStream);
 
-        using var resized = original.Resize(
-            new SKImageInfo(width, height),
-            SKFilterQuality.High);
+            if (original == null)
+                return BadRequest("Unable to decode image.");
 
-        using var image = SKImage.FromBitmap(resized);
-        using var data = image.Encode(SKEncodedImageFormat.Webp, 80);
+            var scale = Math.Min(
+                200.0f / original.Width,
+                200.0f / original.Height);
 
-        await using var stream = new MemoryStream();
-        data.SaveTo(stream);
-        stream.Position = 0;
+            var width = Math.Max(1, (int)(original.Width * scale));
+            var height = Math.Max(1, (int)(original.Height * scale));
 
-        var fileId = await _googleDriveService.UploadFileAsync(
-            stream,
-            $"{Guid.NewGuid()}.webp",
-            "image/webp");
+            using var resized = original.Resize(
+                new SKImageInfo(width, height),
+                SKFilterQuality.High);
 
-        return Ok(new { FileId = fileId });
+            using var image = SKImage.FromBitmap(resized);
+
+            using var data = image.Encode(SKEncodedImageFormat.Webp, 80);
+
+            await using var stream = new MemoryStream();
+
+            data.SaveTo(stream);
+            stream.Position = 0;
+
+            var fileId = await _googleDriveService.UploadFileAsync(
+                stream,
+                $"{Guid.NewGuid()}.webp",
+                "image/webp");
+
+            return Ok(new { FileId = fileId });
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine(exception);
+
+            return StatusCode(500, new
+            {
+                Error = exception.Message,
+                ExceptionType = exception.GetType().FullName,
+                StackTrace = exception.StackTrace
+            });
+        }
     }
 }
