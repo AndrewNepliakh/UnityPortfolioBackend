@@ -303,7 +303,7 @@ else
             var result = await response.Content.ReadFromJsonAsync<UploadResponse>();
 
             _newContact.IconUrl =
-                $"{Http.BaseAddress}api/images/{result!.FileId}";
+                $"https://unityportfoliobackend.onrender.com/api/images/{result!.FileId}";
 
             _iconStatus = "Icon uploaded successfully.";
         }
