@@ -110,8 +110,7 @@ else
 
         if (!response.IsSuccessStatusCode)
         {
-            _avatarStatus = "Upload failed: " +
-                            await response.Content.ReadAsStringAsync();
+            _avatarStatus = $"Upload failed: {(int)response.StatusCode} {response.StatusCode}";
             return;
         }
 
