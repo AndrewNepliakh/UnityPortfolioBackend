@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using UnityPortfolio.Core.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.WebUtilities;
 using UnityPortfolio.Infrastructure.Data;
+using UnityPortfolio.Infrastructure.Services;
 
 namespace UnityPortfolio.Api.Controllers;
 
@@ -10,10 +12,17 @@ namespace UnityPortfolio.Api.Controllers;
 public class AboutController : ControllerBase
 {
     private readonly PortfolioDbContext _dbContext;
-    
-    public AboutController(PortfolioDbContext dbContext)
+    private readonly ILogger<AboutController> _logger;
+    private readonly GoogleDriveService _googleDriveService;
+
+    public AboutController(
+        PortfolioDbContext dbContext,
+        GoogleDriveService googleDriveService,
+        ILogger<AboutController> logger)
     {
         _dbContext = dbContext;
+        _googleDriveService = googleDriveService;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -39,6 +48,8 @@ public class AboutController : ControllerBase
 
         _dbContext.About.Add(about);
         await _dbContext.SaveChangesAsync();
+        
+        await CleanupAvatarsAsync(about.AvatarUrl);
 
         return CreatedAtAction(nameof(Get), about);
     }
@@ -56,7 +67,31 @@ public class AboutController : ControllerBase
         about.AvatarUrl = request.AvatarUrl;
 
         await _dbContext.SaveChangesAsync();
+        
+        await CleanupAvatarsAsync(about.AvatarUrl);
 
         return NoContent();
+    }
+    
+    private async Task CleanupAvatarsAsync(string? avatarUrl)
+    {
+        if (!Uri.TryCreate(avatarUrl, UriKind.Absolute, out var uri) ||
+            uri.Host != "drive.google.com" ||
+            uri.AbsolutePath != "/thumbnail")
+            return;
+
+        var query = QueryHelpers.ParseQuery(uri.Query);
+
+        if (!query.TryGetValue("id", out var fileId))
+            return;
+
+        try
+        {
+            await _googleDriveService.DeleteOtherAvatarFilesAsync(fileId.ToString());
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Failed to clean up old avatars.");
+        }
     }
 }

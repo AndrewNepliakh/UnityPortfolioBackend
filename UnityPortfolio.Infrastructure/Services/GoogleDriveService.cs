@@ -158,6 +158,73 @@ public class GoogleDriveService
 
         return folder!.Id!;
     }
+    
+    
+    public async Task DeleteOtherAvatarFilesAsync(string keepFileId)
+    {
+        var accessToken = await GetAccessTokenAsync();
+        var httpClient = _httpClientFactory.CreateClient();
+
+        var folderId = await GetOrCreateAvatarsFolderAsync(
+            httpClient,
+            accessToken);
+
+        string? pageToken = null;
+
+        do
+        {
+            var query = Uri.EscapeDataString(
+                $"'{folderId}' in parents and trashed = false");
+
+            var url =
+                $"https://www.googleapis.com/drive/v3/files" +
+                $"?q={query}&fields=nextPageToken,files(id)&pageSize=1000";
+
+            if (!string.IsNullOrEmpty(pageToken))
+                url += $"&pageToken={Uri.EscapeDataString(pageToken)}";
+
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", accessToken);
+
+            using var response = await httpClient.SendAsync(request);
+
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content
+                .ReadFromJsonAsync<GoogleDriveFileListResponse>();
+
+            foreach (var file in result!.Files!)
+            {
+                if (file.Id == keepFileId)
+                    continue;
+
+                using var deleteRequest = new HttpRequestMessage(
+                    HttpMethod.Delete,
+                    $"https://www.googleapis.com/drive/v3/files/{file.Id}");
+
+                deleteRequest.Headers.Authorization =
+                    new AuthenticationHeaderValue("Bearer", accessToken);
+
+                using var deleteResponse = await httpClient.SendAsync(deleteRequest);
+
+                deleteResponse.EnsureSuccessStatusCode();
+            }
+
+            pageToken = result.NextPageToken;
+        }
+        while (!string.IsNullOrEmpty(pageToken));
+    }
+    
+    private class GoogleDriveFileListResponse
+    {
+        [JsonPropertyName("nextPageToken")]
+        public string? NextPageToken { get; set; }
+
+        [JsonPropertyName("files")]
+        public List<GoogleDriveFileResponse>? Files { get; set; }
+    }
 
     private class GoogleDriveFileResponse
     {
