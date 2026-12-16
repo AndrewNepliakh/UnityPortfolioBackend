@@ -2,8 +2,7 @@
 @attribute [Authorize]
 @rendermode InteractiveServer
 
-@using Microsoft.JSInterop
-@using System.Net.Http.Json
+@using System.Net.Http.Headers
 @using UnityPortfolio.Core.Enums
 @using UnityPortfolio.Core.Entities
 
@@ -34,6 +33,20 @@
 <div class="form-group">
     <label>Icon URL</label>
     <input @bind="_newContact.IconUrl" />
+
+    <InputFile OnChange="UploadContactIconAsync" accept="image/*" />
+
+    @if (!string.IsNullOrEmpty(_iconStatus))
+    {
+        <p>@_iconStatus</p>
+    }
+
+    @if (!string.IsNullOrEmpty(_newContact.IconUrl))
+    {
+        <img src="@_newContact.IconUrl"
+             alt="Contact icon preview"
+             style="margin-top: 15px; width: 48px; height: 48px; object-fit: contain;" />
+    }
 </div>
 
 <div class="form-group">
@@ -51,11 +64,13 @@
 
 @if (_isEditing)
 {
+    _iconStatus = string.Empty;
     <button @onclick="UpdateContactAsync">Save</button>
     <button class="secondary" @onclick="CancelEditing">Cancel</button>
 }
 else
 {
+    _iconStatus = string.Empty;
     <button @onclick="CreateContactAsync">Add contact</button>
 }
 
@@ -77,7 +92,7 @@ else
             <th>Name</th>
             <th>Value</th>
             <th>URL</th>
-            <th>Icon URL</th>
+            <th>Icon</th>
             <th>Action</th>
             <th>Sort Order</th>
             <th>Actions</th>
@@ -90,7 +105,12 @@ else
                 <td>@contact.Name</td>
                 <td>@contact.Value</td>
                 <td>@contact.Url</td>
-                <td>@contact.IconUrl</td>
+                <td>
+                    <img 
+                        src="@contact.IconUrl" 
+                        alt="images/Favicon.svg"
+                        style="width: 40px; height: 40px; object-fit: contain;">
+                </td>
                 <td>@contact.Action</td>
                 <td>@contact.SortOrder</td>
                 <td>
@@ -115,7 +135,9 @@ else
     private List<Contact>? _contacts;
     
     private Contact _newContact = new();
+    
     private string _status = string.Empty;
+    private string _iconStatus = string.Empty;
     
     private bool _isEditing;
 
@@ -246,5 +268,53 @@ else
         }
 
         return true;
+    }
+    
+    private async Task UploadContactIconAsync(InputFileChangeEventArgs eventArgs)
+    {
+        var file = eventArgs.File;
+
+        try
+        {
+            await using var fileStream = file.OpenReadStream(10 * 1024 * 1024);
+
+            using var fileContent = new StreamContent(fileStream);
+
+            fileContent.Headers.ContentType =
+                new MediaTypeHeaderValue(file.ContentType);
+
+            using var form = new MultipartFormDataContent();
+
+            form.Add(fileContent, "file", file.Name);
+            form.Add(new StringContent(_newContact.Name), "contactName");
+
+            var response = await Http.PostAsync(
+                "api/images/upload-contact-icon", form);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _iconStatus =
+                    $"Upload failed: {(int)response.StatusCode} " +
+                    await response.Content.ReadAsStringAsync();
+
+                return;
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<UploadResponse>();
+
+            _newContact.IconUrl =
+                $"{Http.BaseAddress}api/images/{result!.FileId}";
+
+            _iconStatus = "Icon uploaded successfully.";
+        }
+        catch (Exception exception)
+        {
+            _iconStatus = $"Upload failed: {exception.Message}";
+        }
+    }
+
+    private class UploadResponse
+    {
+        public string? FileId { get; set; }
     }
 }

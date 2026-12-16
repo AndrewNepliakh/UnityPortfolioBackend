@@ -14,8 +14,6 @@ public class ImagesController : ControllerBase
     {
         _googleDriveService = googleDriveService;
     }
-
-    
    
     [HttpPost("upload")]
     [RequestSizeLimit(10_485_760)]
@@ -74,5 +72,53 @@ public class ImagesController : ControllerBase
                 StackTrace = exception.StackTrace
             });
         }
+    }
+    
+    [HttpPost("upload-contact-icon")]
+    [RequestSizeLimit(10_485_760)]
+    public async Task<IActionResult> UploadContactIcon(
+        IFormFile file,
+        [FromForm] string contactName)
+    {
+        try
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("File is empty.");
+
+            if (!file.ContentType.StartsWith("image/"))
+                return BadRequest("Only images are allowed.");
+
+            if (string.IsNullOrWhiteSpace(contactName))
+                return BadRequest("Contact name is required.");
+
+            await using var fileStream = file.OpenReadStream();
+
+            var fileId = await _googleDriveService.UploadContactIconAsync(
+                fileStream,
+                contactName,
+                file.FileName,
+                file.ContentType);
+
+            return Ok(new { FileId = fileId });
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine(exception);
+
+            return StatusCode(500, new
+            {
+                Error = exception.Message,
+                ExceptionType = exception.GetType().FullName,
+                StackTrace = exception.StackTrace
+            });
+        }
+    }
+    
+    [HttpGet("{fileId}")]
+    public async Task<IActionResult> GetImage(string fileId)
+    {
+        var fileBytes = await _googleDriveService.DownloadFileAsync(fileId);
+
+        return File(fileBytes, "image/svg+xml");
     }
 }

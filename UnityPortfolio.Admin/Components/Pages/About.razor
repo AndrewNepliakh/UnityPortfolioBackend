@@ -1,8 +1,6 @@
 @page "/about"
 @attribute [Authorize]
 
-@using System.Net.Http.Json
-@using Microsoft.AspNetCore.Components.Forms
 @using System.Net.Http.Headers
 
 @rendermode InteractiveServer
@@ -40,6 +38,11 @@ else
 
         <InputFile OnChange="UploadAvatarAsync" accept="image/*" />
 
+        <img 
+            src="@_about.AvatarUrl" 
+            alt="images/Favicon.svg" 
+            style="margin-top: 15px; width: 200px; height: 200px; object-fit: contain;" />
+
         @if (!string.IsNullOrEmpty(_avatarStatus))
         {
             <p>@_avatarStatus</p>
@@ -52,10 +55,13 @@ else
 }
 
 @code {
-    private string _avatarStatus = string.Empty;
-    private UnityPortfolio.Core.Entities.About? _about;
     private string _status = string.Empty;
+    private string _avatarStatus = string.Empty;
+    
     private bool _exists;
+    
+    private UnityPortfolio.Core.Entities.About? _about;
+    
 
     protected override async Task OnInitializedAsync()
     {
@@ -76,6 +82,8 @@ else
 
     private async Task SaveAsync()
     {
+        _avatarStatus = string.Empty;
+        
         var response = _exists
             ? await Http.PutAsJsonAsync("api/about", _about)
             : await Http.PostAsJsonAsync("api/about", _about);
@@ -95,6 +103,8 @@ else
     private async Task UploadAvatarAsync(InputFileChangeEventArgs eventArgs)
     {
         var file = eventArgs.File;
+
+        _status = string.Empty;
 
         try
         {
