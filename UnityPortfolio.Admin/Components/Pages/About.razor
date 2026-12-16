@@ -91,35 +91,56 @@ else
         }
     }
     
+   
     private async Task UploadAvatarAsync(InputFileChangeEventArgs eventArgs)
     {
         var file = eventArgs.File;
 
-        await using var fileStream = file.OpenReadStream(10 * 1024 * 1024);
-
-        using var fileContent = new StreamContent(fileStream);
-
-        fileContent.Headers.ContentType =
-            new MediaTypeHeaderValue(file.ContentType);
-
-        using var form = new MultipartFormDataContent();
-
-        form.Add(fileContent, "file", file.Name);
-
-        var response = await Http.PostAsync("api/images/upload", form);
-
-        if (!response.IsSuccessStatusCode)
+        try
         {
-            _avatarStatus = $"Upload failed: {(int)response.StatusCode} {response.StatusCode}";
-            return;
+            await using var fileStream = file.OpenReadStream(10 * 1024 * 1024);
+
+            using var fileContent = new StreamContent(fileStream);
+
+            fileContent.Headers.ContentType =
+                new MediaTypeHeaderValue(file.ContentType);
+
+            using var form = new MultipartFormDataContent();
+
+            form.Add(fileContent, "file", file.Name);
+
+            var response = await Http.PostAsync("api/images/upload", form);
+            var responseBody = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _avatarStatus =
+                    $"Upload failed\n" +
+                    $"URL: {response.RequestMessage?.RequestUri}\n" +
+                    $"Status: {(int)response.StatusCode} {response.StatusCode}\n" +
+                    $"File: {file.Name}\n" +
+                    $"Size: {file.Size} bytes\n" +
+                    $"Content-Type: {file.ContentType}\n" +
+                    $"Response: {(string.IsNullOrWhiteSpace(responseBody) ? "<empty>" : responseBody)}";
+
+                return;
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<UploadResponse>();
+
+            _about!.AvatarUrl =
+                $"https://drive.google.com/thumbnail?id={result!.FileId}&sz=w1000";
+
+            _avatarStatus = "Avatar uploaded successfully.";
         }
-
-        var result = await response.Content.ReadFromJsonAsync<UploadResponse>();
-
-        _about!.AvatarUrl =
-            $"https://drive.google.com/thumbnail?id={result!.FileId}&sz=w1000";
-
-        _avatarStatus = "Avatar uploaded successfully.";
+        catch (Exception exception)
+        {
+            _avatarStatus =
+                $"Upload exception\n" +
+                $"Type: {exception.GetType().FullName}\n" +
+                $"Message: {exception.Message}\n" +
+                $"StackTrace: {exception.StackTrace}";
+        }
     }
     
     private class UploadResponse
